@@ -1,17 +1,3 @@
-# Website Quản Lý Showroom Ô Tô AutoLux
-
-Đồ án Cơ sở 2 — Học kỳ 1, Năm học 2026 – 2027  
-Trường Đại học Công nghệ Thông tin và Truyền thông Việt – Hàn (VKU) — Khoa Khoa học Máy tính
-
-## Thông tin đồ án
-
-- **Đề tài:** Xây dựng website quản lý showroom ô tô AutoLux
-- **Ngành:** Công nghệ thông tin (Cử nhân)
-- **Lớp:** 25IT3
-- **Giảng viên hướng dẫn:** ThS. Ngô Lê Quân
-- **Sinh viên thực hiện:**
-  1. Phạm Nguyễn Nhật Linh — MSSV: `25ITB090`
-  2. Ngô Vũ Trọng Nguyên — MSSV: `25ITB109`
 
 ## Công nghệ sử dụng
 
