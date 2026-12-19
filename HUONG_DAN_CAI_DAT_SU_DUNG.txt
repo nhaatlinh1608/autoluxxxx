@@ -1,0 +1,187 @@
+================================================================================
+         HƯỚNG DẪN CÀI ĐẶT VÀ SỬ DỤNG WEBSITE SHOWROOM Ô TÔ AUTOLUX
+  Đồ án Cơ sở 2 (HK1, 2026 - 2027) - Ngành Công nghệ thông tin (Cử nhân) - VKU
+================================================================================
+
+Đề tài  : Xây dựng website quản lý showroom ô tô AutoLux
+Ngành   : Công nghệ thông tin (Cử nhân)
+GVHD    : ThS. Ngô Lê Quân
+Nhóm SV : 1. Phạm Nguyễn Nhật Linh (MSSV: 25ITB090) — Lớp 25IT3
+          2. Ngô Vũ Trọng Nguyên   (MSSV: 25ITB109) — Lớp 25IT3
+Công nghệ: Laravel 12 (PHP 8.2+), MySQL 8.0, Blade Template, Tailwind CSS,
+           jQuery 3.7.1 + AJAX, ApexCharts, SwiperJS.
+
+--------------------------------------------------------------------------------
+0. CẤU TRÚC GÓI NỘP ĐỒ ÁN (FILE ZIP)
+--------------------------------------------------------------------------------
+Gói nộp bài (theo Thông báo số 95/TB-KHMT của Khoa Khoa học Máy tính — VKU)
+bao gồm 5 thành phần chính:
+
+1. Bao_Cao_Do_An_Co_So_2_AutoLux.docx
+   - Báo cáo chi tiết Đồ án Cơ sở 2 (cơ sở lý thuyết, phân tích thiết kế,
+     cài đặt chức năng, kiểm thử và kết luận).
+2. Tai_Lieu_Phan_Tich_Thiet_Ke_AutoLux.docx
+   - Tài liệu Phân tích và Thiết kế hệ thống (đặc tả Use Case, sơ đồ Use Case,
+     sơ đồ tuần tự, sơ đồ lớp và thiết kế cơ sở dữ liệu ERD).
+3. Slide_Bao_Cao_AutoLux_English.pptx
+   - Slide thuyết trình bảo vệ đồ án bằng tiếng Anh.
+4. autolux.sql
+   - Tệp sao lưu đầy đủ cơ sở dữ liệu MySQL (cấu trúc bảng và dữ liệu mẫu).
+5. showroomotovip/
+   - Toàn bộ mã nguồn dự án Laravel 12 hoàn chỉnh kèm tệp hướng dẫn này.
+
+* Ghi chú: Nhóm có chuẩn bị bản đầy đủ (có sẵn thư mục `vendor/` để chạy ngay)
+  và bản gọn nhẹ (không gồm `vendor/` để phù hợp giới hạn dung lượng hệ thống
+  nộp bài — khi giải nén chỉ cần chạy `composer install` ở Bước 4).
+
+--------------------------------------------------------------------------------
+1. YÊU CẦU MÔI TRƯỜNG CÀI ĐẶT
+--------------------------------------------------------------------------------
+- Hệ điều hành : Windows 10/11 (hoặc macOS / Linux)
+- PHP          : Phiên bản >= 8.2 (khuyến nghị PHP 8.2 / 8.3; bật các extension
+                 pdo_mysql, mbstring, openssl, fileinfo, gd, curl, tokenizer)
+- Cơ sở dữ liệu: MySQL 8.0+ (hoặc MariaDB 10.6+ qua XAMPP / Laragon / MySQL Server)
+- Composer     : Phiên bản 2.x (nếu cần cài lại thư mục vendor)
+- Trình duyệt  : Google Chrome / Microsoft Edge phiên bản mới nhất
+
+--------------------------------------------------------------------------------
+2. CÁC BƯỚC CÀI ĐẶT CƠ SỞ DỮ LIỆU & MÃ NGUỒN
+--------------------------------------------------------------------------------
+Bước 1: Giải nén gói nộp bài và mở thư mục mã nguồn dự án:
+    cd showroomotovip
+
+Bước 2: Tạo cơ sở dữ liệu MySQL mới tên `autolux` (Charset: utf8mb4_unicode_ci)
+    * Cách A — Dùng dòng lệnh MySQL:
+      mysql -u root -p -e "CREATE DATABASE IF NOT EXISTS autolux CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+      mysql -u root -p autolux < database/autolux.sql
+
+    * Cách B — Dùng phpMyAdmin / MySQL Workbench:
+      1. Tạo mới database tên `autolux` (Collation: utf8mb4_unicode_ci).
+      2. Chọn database `autolux` -> tab Import (Nhập) -> chọn tệp
+         `autolux.sql` (hoặc `showroomotovip/database/autolux.sql`).
+      3. Nhấn Thực hiện (Go) để nạp đầy đủ 31 bảng nghiệp vụ / 39 bảng tổng
+         (54 khóa ngoại) cùng dữ liệu mẫu (xe ô tô, showroom, thương hiệu,
+         khuyến mãi, bài viết, người dùng, đơn hàng...).
+
+Bước 3: Cấu hình tệp môi trường `.env`
+    Mở tệp `.env` ở thư mục gốc dự án (nếu chưa có thì sao chép từ `.env.example`)
+    và kiểm tra các thông số kết nối cơ sở dữ liệu:
+
+        APP_NAME="AutoLux Showroom"
+        APP_URL=http://127.0.0.1:8081
+
+        DB_CONNECTION=mysql
+        DB_HOST=127.0.0.1
+        DB_PORT=3306
+        DB_DATABASE=autolux
+        DB_USERNAME=root
+        DB_PASSWORD=<mật_khẩu_mysql_của_máy_bạn>
+
+Bước 4: Cài đặt thư viện (chỉ cần chạy nếu chưa có thư mục `vendor/`)
+    composer install
+    php artisan key:generate
+
+Bước 5: Xóa bộ nhớ đệm cấu hình / tuyến đường và khởi chạy máy chủ
+    php artisan optimize:clear
+    php artisan serve --host=127.0.0.1 --port=8081
+
+    Sau khi chạy thành công, mở trình duyệt truy cập:
+    - Giao diện khách hàng : http://127.0.0.1:8081/
+    - Cổng đăng nhập Admin : http://127.0.0.1:8081/quan-tri
+                             (hoặc http://127.0.0.1:8081/admin/login)
+
+    * Lưu ý: Nếu muốn nạp lại dữ liệu từ Laravel Seeder thay vì file SQL:
+      php artisan migrate:fresh --seed
+
+--------------------------------------------------------------------------------
+3. DANH SÁCH TÀI KHOẢN ĐĂNG NHẬP HỆ THỐNG (PHÂN QUYỀN RBAC)
+--------------------------------------------------------------------------------
+1) Quản trị viên (Admin — SUPER_ADMIN) — Toàn quyền quản trị hệ thống:
+   - Đường dẫn : http://127.0.0.1:8081/quan-tri  (hoặc /login)
+   - Tài khoản : admin
+   - Mật khẩu  : admin
+   - Email     : admin@autolux.vn
+
+2) Quản lý Showroom (SHOWROOM_MANAGER) — Quản lý kho xe, đơn hàng, báo cáo:
+   - Đường dẫn : http://127.0.0.1:8081/quan-tri  (hoặc /login)
+   - Tài khoản : giamdocvip
+   - Mật khẩu  : 123123
+
+3) Nhân viên bán hàng (SALES_CONSULTANT) — Khách hàng tiềm năng, Lái thử, Chat:
+   - Đường dẫn : http://127.0.0.1:8081/quan-tri  (hoặc /login)
+   - Tài khoản : nhanvien01
+   - Mật khẩu  : nhanvien123
+
+4) Nhân viên kỹ thuật (SERVICE_STAFF) — Kiểm tra trước giao xe (PDI) & Bàn giao:
+   - Đường dẫn : http://127.0.0.1:8081/quan-tri  (hoặc /login)
+   - Tài khoản : service
+   - Mật khẩu  : Service@123456
+
+5) Khách hàng mẫu (CUSTOMER) — Mua xe, Đặt cọc, Yêu thích, Quản lý hồ sơ:
+   - Đường dẫn : http://127.0.0.1:8081/login
+   - Tài khoản : customer  (hoặc customer@autolux.vn)
+   - Mật khẩu  : Customer@123456
+
+--------------------------------------------------------------------------------
+4. CÁC CHỨC NĂNG CHÍNH CỦA HỆ THỐNG
+--------------------------------------------------------------------------------
+A. PHÂN HỆ KHÁCH HÀNG
+   1. Trang chủ (/):
+      - Giới thiệu xe nổi bật, thanh lọc xe nhanh, danh sách thương hiệu,
+        tab lọc xe bằng jQuery (Tất cả / Mới về / Cao cấp), khu vực khuyến mãi
+        và mã giảm giá, công cụ ước tính trả góp, hệ thống chi nhánh showroom
+        và danh sách bài viết tin tức.
+   2. Giới thiệu (/gioi-thieu):
+      - Thông tin giới thiệu showroom AutoLux, các số liệu thực tế từ CSDL
+        và cam kết dịch vụ.
+   3. Danh mục xe (/vehicles) & Chi tiết xe (/vehicles/{id}):
+      - Lọc đa tiêu chí (thương hiệu, showroom, nhiên liệu, hộp số, tầm giá, từ khóa),
+        sắp xếp, phân trang; tìm kiếm nhanh trực tiếp bằng jQuery AJAX ngay trên thanh menu.
+      - Xem thư viện ảnh Swiper, phóng to ảnh, bảng thông số kỹ thuật, ưu đãi đi kèm,
+        tính trả góp, xe tương tự và gửi form yêu cầu tư vấn không tải lại trang (AJAX).
+   4. Hệ thống Showroom theo thành phố (/showrooms):
+      - Lọc chi nhánh theo thành phố (TP. Hồ Chí Minh, Hà Nội, Đà Nẵng) bằng AJAX,
+        xem số lượng xe sẵn có tại từng chi nhánh và đặt lịch tham quan/lái thử.
+   5. So sánh xe (/comparison) & Xe yêu thích (/favorites):
+      - Thêm/xóa xe yêu thích và thêm xe so sánh (tối đa 4 xe) trực tiếp bằng AJAX,
+        tự động cập nhật số lượng trên thanh điều hướng không cần tải lại trang.
+   6. Đặt lịch lái thử (/test-drive), Đặt cọc giữ xe (/reservations/create),
+      Lập đơn hàng & Xuất hóa đơn VAT (/orders/create, /orders/{id}/invoice),
+      Thanh toán & Biên lai (/payments/checkout, /payments/receipt/{id}).
+   7. Quản lý tài khoản cá nhân (/profile):
+      - Cập nhật thông tin liên hệ, đổi ảnh đại diện (Avatar có xem trước trực tiếp),
+        đổi mật khẩu, theo dõi lịch lái thử, phiếu đặt cọc và đơn hàng đã đặt.
+   8. Hướng dẫn mua hàng 6 bước (/huong-dan-mua-hang), Chính sách (/dieu-khoan-dich-vu,
+      /chinh-sach-bao-mat, /quy-trinh-giao-xe), Liên hệ (/lien-he) và Chat hỗ trợ
+      trực tuyến (phản hồi tự động theo từ khóa PHP thuần & chuyển tiếp nhân viên).
+   9. Chuyển đổi giao diện giữa Chế độ Tối / Sáng.
+
+B. PHÂN HỆ QUẢN TRỊ & NHÂN VIÊN (/admin/*)
+   1. Tổng quan hệ thống (/admin/dashboard):
+      - Thẻ thống kê KPI doanh thu, đơn hàng, tồn kho, khách hàng và biểu đồ
+        doanh thu theo tháng bằng ApexCharts.
+   2. Quản lý kho xe (/admin/vehicles):
+      - Thêm/sửa/xóa xe, quản lý số khung VIN/mã kho, tải lên nhiều ảnh/video
+        và chọn ảnh đại diện chính.
+   3. Quản lý đơn hàng (/admin/orders) & Xác nhận thanh toán (/admin/payments).
+   4. Quản lý tài khoản & Phân quyền RBAC (/admin/users):
+      - Tạo/sửa tài khoản nhân viên và khách hàng, đặt lại mật khẩu, khóa/mở khóa
+        và quản lý hạng thành viên.
+   5. Quản lý Showroom (/admin/showrooms), Khách hàng tiềm năng (/admin/leads),
+      Lịch lái thử (/admin/test-drives), Kiểm tra & Bàn giao xe (/admin/deliveries),
+      Chat hỗ trợ trực tuyến (/admin/chat), Báo cáo thống kê (/admin/reports),
+      Nhật ký hệ thống (/admin/audit-logs) và Cấu hình chung (/admin/settings).
+
+--------------------------------------------------------------------------------
+5. CẤU TRÚC THƯ MỤC CHÍNH & QUY MÔ MÃ NGUỒN
+--------------------------------------------------------------------------------
+- app/Http/Controllers/      : 27 Controller xử lý nghiệp vụ khách hàng & quản trị
+- app/Models/                : 29 Model Eloquent ánh xạ quan hệ CSDL
+- database/autolux.sql       : Bản sao lưu đầy đủ CSDL MySQL để import nhanh
+- database/migrations/       : Định nghĩa lược đồ 31 bảng nghiệp vụ / 39 bảng tổng (54 khóa ngoại)
+- database/seeders/          : Dữ liệu mẫu khởi tạo hệ thống
+- public/uploads/            : Hình ảnh xe, showroom, banner, bài viết và ảnh đại diện
+- public/assets/css/ & js/   : CSS tùy chỉnh giao diện & mã nguồn jQuery AJAX
+- resources/views/           : 53 Blade views cho cả phân hệ khách hàng & quản trị
+- routes/web.php             : Toàn bộ 104 routes công khai, khách hàng và quản trị
+================================================================================

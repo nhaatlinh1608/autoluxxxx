@@ -1,0 +1,50 @@
+HƯỚNG DẪN CÀI AUTOLUX LÊN HOSTING INET
+=======================================
+
+1. Tạo database MySQL và database user trong OnePanel/cPanel iNET.
+
+2. Nếu cài website mới, mở phpMyAdmin, chọn database rồi Import:
+   database/autolux_inet_dump.sql
+
+   Nếu website đã chạy và chỉ cập nhật chức năng ảnh/video, Import một lần:
+   database/update_vehicle_media_existing_host.sql
+
+3. Upload autolux_inet_package.zip vào public_html, giải nén và ghi đè code cũ.
+   ZIP không chứa .env nên cấu hình đang chạy trên host không bị ghi đè.
+
+4. Nếu cài mới, đổi .env.inet.example thành .env rồi sửa:
+   APP_URL=https://ten-mien-cua-ban.vn
+   DB_HOST=localhost
+   DB_DATABASE=ten_database
+   DB_USERNAME=user_database
+   DB_PASSWORD=mat_khau_database
+
+5. Nếu dùng đăng nhập Google, điền:
+   GOOGLE_CLIENT_ID=...
+   GOOGLE_CLIENT_SECRET=...
+   GOOGLE_REDIRECT_URI=https://ten-mien-cua-ban.vn/auth/google/callback
+
+6. Chọn PHP 8.2 trở lên và bật các extension:
+   bcmath, ctype, curl, fileinfo, intl, mbstring, openssl, pdo_mysql,
+   tokenizer, xml.
+
+7. Cấp quyền ghi 775 cho:
+   storage
+   bootstrap/cache
+   public/uploads
+
+8. Để tải video lớn, chỉnh cấu hình PHP trên hosting (nếu được hỗ trợ):
+   upload_max_filesize = 100M
+   post_max_size = 120M
+   max_file_uploads = 25
+
+9. Nếu hosting có Terminal, chạy:
+   php artisan migrate --force
+   php artisan optimize:clear
+
+   Nếu không có Terminal, dùng file SQL ở bước 2 và xóa các file cache trong
+   bootstrap/cache (giữ lại .gitignore) khi cần.
+
+10. Không upload .env từ máy local và không import database/database.sqlite.
+
+Ảnh/video tải từ trang quản trị được lưu trong public/uploads/vehicles.

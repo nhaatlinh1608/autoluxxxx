@@ -1,0 +1,240 @@
+/* ==========================================================================
+   AUTOLUX — HIỆU ỨNG CHUYỂN ĐỘNG CƠ BẢN & THÔNG BÁO (v5)
+   Thiết kế nhẹ nhàng, tối ưu hiệu năng hiển thị trên máy tính & điện thoại
+   ========================================================================== */
+
+/* 1. Khử răng cưa phông chữ & căn thẳng cột chữ số */
+html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    scroll-behavior: smooth;
+}
+
+h1, h2, h3, h4, h5, h6, .font-heading {
+    font-family: 'Be Vietnam Pro', 'Plus Jakarta Sans', sans-serif !important;
+    letter-spacing: -0.01em;
+}
+
+.tabular-nums,
+.lux-tabular,
+[data-count-to],
+#calcMonthlyEstimate,
+#calcDownPaymentVal,
+#calcLoanVal,
+#calcPriceDisplay,
+#calcPrepayDisplay,
+#calcTermDisplay {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1;
+}
+
+/* 2. Thanh tiến trình mảnh phía trên khi chuyển trang */
+#autoluxProgressBar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 2px;
+    width: 0%;
+    z-index: 9999;
+    pointer-events: none;
+    background-color: #F59E0B;
+    opacity: 0;
+    transition: width 0.22s ease-out, opacity 0.2s ease;
+}
+
+#autoluxProgressBar.is-active {
+    opacity: 1;
+}
+
+/* 3. Hiện dần nhẹ khi cuộn trang */
+.reveal-ready {
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity 0.3s ease-out, transform 0.3s ease-out;
+}
+
+.reveal-ready.reveal-visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* 4. Gạch chân mảnh dưới mục menu điều hướng */
+header nav.autolux-nav {
+    position: relative;
+}
+
+.nav-pill-indicator {
+    position: absolute;
+    bottom: -4px;
+    left: 0;
+    height: 2px;
+    width: 0;
+    border-radius: 9999px;
+    background-color: #F59E0B;
+    opacity: 0;
+    pointer-events: none;
+    transition: transform 0.22s ease-out, width 0.22s ease-out, opacity 0.2s ease;
+}
+
+/* 5. Thanh trượt danh sách hãng xe phân phối */
+.autolux-marquee {
+    position: relative;
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 6%, #000 94%, transparent 100%);
+    mask-image: linear-gradient(to right, transparent 0%, #000 6%, #000 94%, transparent 100%);
+}
+
+.autolux-marquee-track {
+    display: flex;
+    width: max-content;
+    gap: 1.25rem;
+    padding: 0.75rem 0;
+    animation: autoluxMarquee 42s linear infinite;
+}
+
+.autolux-marquee:hover .autolux-marquee-track,
+.autolux-marquee:focus-within .autolux-marquee-track {
+    animation-play-state: paused;
+}
+
+@keyframes autoluxMarquee {
+    0% { transform: translate3d(0, 0, 0); }
+    100% { transform: translate3d(-50%, 0, 0); }
+}
+
+/* 6. Hiệu ứng đóng/mở hộp chat và menu di động */
+#chatModal {
+    opacity: 0;
+    transform: translateY(10px);
+    transform-origin: bottom right;
+    transition: opacity 0.2s ease, transform 0.2s ease-out;
+}
+
+#chatModal.chat-open {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+#mobileMenu {
+    transition: opacity 0.18s ease, transform 0.2s ease-out;
+}
+
+#mobileMenu.menu-entering {
+    opacity: 0;
+    transform: translateY(-6px);
+}
+
+.theme-spin {
+    animation: autoluxThemeSpin 0.24s ease-out;
+}
+
+@keyframes autoluxThemeSpin {
+    0% { transform: rotate(-75deg); }
+    100% { transform: rotate(0deg); }
+}
+
+/* 7. Hộp thông báo Toast góc phải phía trên */
+#autoluxToastContainer {
+    position: fixed;
+    top: 5.25rem;
+    right: 1rem;
+    z-index: 9995;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    max-width: min(360px, calc(100vw - 2rem));
+    pointer-events: none;
+}
+
+.autolux-toast {
+    pointer-events: auto;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.8rem 0.95rem;
+    border-radius: 0.75rem;
+    background-color: #111827;
+    border: 1px solid #334155;
+    color: #F8FAFC;
+    font-size: 0.78rem;
+    line-height: 1.4;
+    box-shadow: 0 10px 24px -8px rgba(0, 0, 0, 0.55);
+    transform: translateX(16px);
+    opacity: 0;
+    transition: transform 0.22s ease-out, opacity 0.2s ease;
+}
+
+.autolux-toast::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    background-color: #F59E0B;
+}
+
+.autolux-toast.is-visible {
+    transform: translateX(0);
+    opacity: 1;
+}
+
+.autolux-toast.is-leaving {
+    transform: translateX(16px);
+    opacity: 0;
+}
+
+html.light .autolux-toast {
+    background-color: #FFFFFF;
+    color: #0F172A;
+    border-color: #CBD5E1;
+    box-shadow: 0 10px 24px -8px rgba(15, 23, 42, 0.14);
+}
+
+/* 8. Hộp xem ảnh phóng to (Lightbox) */
+.autolux-lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 9990;
+    background-color: rgba(15, 23, 42, 0.92);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+}
+
+.autolux-lightbox.is-open {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.autolux-lightbox img {
+    max-width: 92vw;
+    max-height: 86vh;
+    border-radius: 0.75rem;
+    border: 1px solid rgba(255, 255, 255, 0.20);
+    box-shadow: 0 20px 44px rgba(0, 0, 0, 0.65);
+    transform: scale(0.97);
+    transition: transform 0.22s ease-out;
+}
+
+.autolux-lightbox.is-open img {
+    transform: scale(1);
+}
+
+/* 9. Tôn trọng cài đặt giảm chuyển động của hệ điều hành */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
